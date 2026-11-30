@@ -1,0 +1,92 @@
+{
+  "_doc": "Example Themis catalog (a TypeScript/Supabase app): for X use Y. A rule fires on an added line matching `regex` in a file matching `globs`, unless the file matches `allow`. `exclude` skips tests and generated code. `roots` and `extensions` choose the files Themis reads.",
+  "roots": [
+    "src",
+    "supabase/functions"
+  ],
+  "extensions": [
+    ".ts",
+    ".tsx"
+  ],
+  "min_duplicate_lines": 15,
+  "exclude": [
+    "**/*.test.ts",
+    "**/*.test.tsx",
+    "**/*_test.ts",
+    "**/__tests__/**",
+    "src/test/**",
+    "supabase/functions/tests/**",
+    "src/integrations/supabase/types.ts",
+    "src/components/ui/**"
+  ],
+  "rules": [
+    {
+      "id": "confirm-dialog",
+      "description": "Hand-rolled confirm dialog instead of the shared ConfirmSheet.",
+      "globs": [
+        "src/**/*.tsx"
+      ],
+      "regex": "from ['\"]@/components/ui/alert-dialog['\"]|\\[\\w*[cC]onfirm\\w*,\\s*set\\w*[cC]onfirm|<Dialog(?:Title|Header)>[^<]*(?:Confirm|Are you sure)",
+      "allow": [
+        "src/components/detail-sheet/ConfirmSheet.tsx"
+      ],
+      "message": "Use ConfirmSheet (src/components/detail-sheet/ConfirmSheet.tsx) for confirm dialogs; do not build another."
+    },
+    {
+      "id": "money-format",
+      "description": "Local currency/amount formatter instead of src/lib/formatMoney.ts.",
+      "globs": [
+        "src/**/*.ts",
+        "src/**/*.tsx"
+      ],
+      "regex": "style:\\s*['\\\"]currency['\\\"]|\\b(?:const|function)\\s+(?:toNumber|toNum|formatAmount|formatCurrency|formatMoney|formatBalance)\\b",
+      "allow": [
+        "src/lib/formatMoney.ts"
+      ],
+      "message": "Use formatMoney / formatMoneyParts from src/lib/formatMoney.ts instead of a local amount formatter or Intl currency formatting."
+    },
+    {
+      "id": "inline-platform-admin",
+      "description": "Inline is_platform_admin RPC in an edge function.",
+      "globs": [
+        "supabase/functions/**/*.ts"
+      ],
+      "regex": "\\.rpc\\(\\s*[\"']is_platform_admin[\"']",
+      "allow": [
+        "supabase/functions/_shared/requirePlatformAdmin.ts"
+      ],
+      "message": "Use requirePlatformAdmin from supabase/functions/_shared/requirePlatformAdmin.ts instead of calling rpc('is_platform_admin') inline."
+    },
+    {
+      "id": "fr-token-fetch",
+      "description": "Own Fiat Republic OAuth token fetch in an edge function.",
+      "globs": [
+        "supabase/functions/**/*.ts"
+      ],
+      "regex": "passport/oauth/token",
+      "allow": [
+        "supabase/functions/_shared/frTokenCache.ts"
+      ],
+      "message": "Use getCachedFRAccessToken from supabase/functions/_shared/frTokenCache.ts instead of fetching a Fiat Republic token."
+    },
+    {
+      "id": "raw-id-slice",
+      "description": "Truncated raw ID shown in the UI.",
+      "globs": [
+        "src/**/*.tsx"
+      ],
+      "regex": "(?:\\bid|Id|_id)\\??\\.slice\\(0,\\s*8\\)",
+      "allow": [],
+      "message": "No raw or truncated IDs in the UI: resolve the foreign key to a name (AGENTS.md UI/UX rule)."
+    }
+  ],
+  "duplicate": {
+    "id": "duplicate-block",
+    "globs": [
+      "src/**/*.ts",
+      "src/**/*.tsx",
+      "supabase/functions/**/*.ts"
+    ],
+    "message": "Copy of a block of at least 15 lines that already exists in another file; extract and reuse the existing code."
+  }
+}
