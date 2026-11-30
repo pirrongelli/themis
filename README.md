@@ -51,3 +51,7 @@ python3 tests/test_themis.py
 
 Line-based regexes cannot see multi-line patterns or renamed copies; pair the
 check with a reviewer who searches for existing equivalents.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
