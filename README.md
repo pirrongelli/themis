@@ -18,7 +18,7 @@ the codebase. One Python file, standard library only.
 - uses: actions/checkout@v4
   with:
     repository: pirrongelli/themis
-    ref: v1.0.0
+    ref: a01ce636fc3f0439f8465f1871e901643edf743a  # pin a full commit SHA of this repo; bump it on purpose
     path: .themis
 - run: python3 .themis/themis.py --changed --base origin/${{ github.base_ref }} --head ${{ github.sha }}
 ```
